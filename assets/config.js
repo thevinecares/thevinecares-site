@@ -7,6 +7,8 @@
 window.VINE_CONFIG = {
   DONATE_URL: "",
   DONATE_EMBED: "",
+  SUPABASE_URL: "https://neqefsrnsmvftbfeachl.supabase.co",       /* e.g. https://abcd1234.supabase.co */
+  SUPABASE_KEY: "sb_publishable_NwZH8O-4ORjnd37ZKZH-bg_d2hQDCbt",       /* the project's publishable (anon) key: safe to be public */
   FORM_ENDPOINT: "",
   HELP_FORM_EMBED: "",      /* monday.com WorkForm embed link for Get Help, e.g. https://forms.monday.com/forms/embed/XXXX?r=use1 */
   INVOLVED_FORM_EMBED: "",  /* monday.com WorkForm embed link for Get Involved */

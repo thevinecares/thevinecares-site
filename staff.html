@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Staff Inbox | The Vine Cares</title>
+<link rel="icon" href="assets/mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700;800&display=swap">
+<style>
+/* Vine Cares brand: orange #F98E35, navy #154360, light gray #E0E0E0, black, white */
+:root{--orange:#F98E35;--navy:#154360;--gray:#E0E0E0;--paper:#F3F3F3;--ink:#1A1A1A;--soft:#4A4A4A;--white:#FFFFFF}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Montserrat',system-ui,sans-serif;font-size:15px}
+a{color:var(--navy)}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.bar{background:var(--white);border-bottom:1px solid var(--gray)}
+.bar-in{max-width:1200px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bar img{height:40px;display:block}
+.tag{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--white);background:var(--navy);padding:6px 12px;border-radius:999px}
+.who{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--soft)}
+.btn{border:0;border-radius:999px;padding:12px 22px;font-weight:800;font-size:15px;background:var(--orange);color:var(--ink);min-height:44px}
+.btn.ghost{background:transparent;border:2px solid var(--navy);color:var(--navy);padding:10px 18px}
+.btn.navy{background:var(--navy);color:var(--white)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.wrap{max-width:1200px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left,0px)) 48px}
+.card{background:var(--white);border-radius:24px;padding:32px}
+.signin{max-width:440px;margin:40px auto 0;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:44px;line-height:1;text-transform:uppercase}
+.muted{color:var(--soft);font-size:14px;line-height:1.55;margin:0}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}
+input,textarea,select{font-family:inherit;font-size:16px;padding:12px 14px;border:2px solid #8A8A8A;border-radius:12px;background:var(--white);color:var(--ink);width:100%}
+.msg{font-size:14px;font-weight:600;color:var(--navy);min-height:1em;margin:0}
+.msg.err{color:#B00020}
+.linkbtn{background:none;border:0;padding:0;color:var(--navy);font-weight:700;text-decoration:underline;font-size:14px;align-self:flex-start}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.tab{border:2px solid var(--navy);background:var(--white);color:var(--navy);border-radius:999px;padding:10px 18px;font-weight:800;font-size:15px;min-height:44px}
+.tab[aria-selected="true"]{background:var(--navy);color:var(--white)}
+.count{display:inline-block;min-width:22px;padding:2px 7px;margin-left:6px;border-radius:999px;background:var(--orange);color:var(--ink);font-size:12px;text-align:center}
+.filters{margin-left:auto;display:flex;gap:8px;align-items:center}
+.filters select{width:auto;padding:9px 12px}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{text-align:left;border:2px solid transparent;background:var(--white);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;width:100%;color:var(--ink)}
+.item[aria-current="true"]{border-color:var(--navy)}
+.item-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item-name{font-weight:800;font-size:16px}
+.item-sub{font-size:13px;color:var(--soft);line-height:1.45}
+.pill{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.pill.new{background:var(--orange);color:var(--ink)}
+.pill.contacted{background:var(--navy);color:var(--white)}
+.pill.closed{background:var(--gray);color:var(--ink)}
+.empty{background:var(--white);border-radius:18px;padding:28px;color:var(--soft);line-height:1.6}
+.detail{display:flex;flex-direction:column;gap:18px;position:sticky;top:16px}
+.detail h2{margin:0;font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:36px;line-height:1.05;text-transform:uppercase}
+dl{margin:0;display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px 16px}
+dt{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);padding-top:2px}
+dd{margin:0;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+.status-row{display:flex;gap:8px;flex-wrap:wrap}
+.status-row button{border:2px solid var(--navy);background:var(--white);color:var(--navy);border-radius:999px;padding:9px 16px;font-weight:800;min-height:44px}
+.status-row button[aria-pressed="true"]{background:var(--navy);color:var(--white)}
+.back{display:none}
+.small{font-size:12px;color:var(--soft)}
+@media (max-width:820px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .grid.show-detail .list-col{display:none}
+  .grid:not(.show-detail) .detail-col{display:none}
+  .back{display:inline-flex}
+  .detail{position:static}
+  dl{grid-template-columns:minmax(0,1fr)}
+  dt{padding-top:6px}
+  .filters{margin-left:0;width:100%}
+  .who span{display:none}
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a href="index.html" aria-label="The Vine Cares home"><img src="assets/logo-dark.png" alt="The Vine Cares"></a>
+  <span class="tag">Staff</span>
+  <div class="who" id="who" hidden><span id="whoEmail"></span><button class="btn ghost" id="signOut" type="button">Sign out</button></div>
+</div></header>
+
+<main class="wrap">
+  <!-- Sign in -->
+  <section id="signinView" class="card signin" hidden>
+    <h1>Staff sign in</h1>
+    <p class="muted">For Vine Cares staff only. Help requests and volunteer sign-ups from the website show up here.</p>
+    <form id="signinForm" novalidate style="display:flex;flex-direction:column;gap:14px">
+      <label>Email<input id="email" type="email" autocomplete="username" required></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit" id="signinBtn">Sign in</button>
+      <p class="msg" id="signinMsg" role="status" aria-live="polite"></p>
+    </form>
+    <button class="linkbtn" id="forgotBtn" type="button">Forgot password?</button>
+  </section>
+
+  <!-- Set new password (from reset link) -->
+  <section id="resetView" class="card signin" hidden>
+    <h1>New password</h1>
+    <form id="resetForm" novalidate style="display:flex;flex-direction:column;gap:14px">
+      <label>New password (at least 10 characters)<input id="newPassword" type="password" autocomplete="new-password" minlength="10" required></label>
+      <button class="btn" type="submit">Save password</button>
+      <p class="msg" id="resetMsg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- No access -->
+  <section id="noAccessView" class="card signin" hidden>
+    <h1>No staff access</h1>
+    <p class="muted">You're signed in, but this account isn't on the staff list. Ask Nigeria to add you.</p>
+  </section>
+
+  <!-- Inbox -->
+  <section id="inboxView" hidden>
+    <div class="tabs" role="tablist" aria-label="Inbox">
+      <button class="tab" role="tab" id="tab-help" aria-selected="true" data-table="help_requests">Help requests<span class="count" id="count-help" hidden></span></button>
+      <button class="tab" role="tab" id="tab-involved" aria-selected="false" data-table="involvement_requests">Get involved<span class="count" id="count-involved" hidden></span></button>
+      <div class="filters">
+        <label style="flex-direction:row;align-items:center;gap:8px;font-weight:700">Show
+          <select id="filter"><option value="open">New and contacted</option><option value="new">New only</option><option value="all">All</option><option value="closed">Closed</option></select>
+        </label>
+        <button class="btn ghost" id="refresh" type="button">Refresh</button>
+      </div>
+    </div>
+    <div class="grid" id="grid">
+      <div class="list-col"><div class="list" id="list" aria-live="polite"></div></div>
+      <div class="detail-col"><div class="card detail" id="detail">
+        <p class="muted">Pick an entry on the left to see the details.</p>
+      </div></div>
+    </div>
+  </section>
+</main>
+
+<script src="assets/config.js"></script>
+<script src="assets/supabase.js"></script>
+<script>
+(function () {
+  var CFG = window.VINE_CONFIG || {};
+  var sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
+  var $ = function (id) { return document.getElementById(id); };
+  var views = ['signinView', 'resetView', 'noAccessView', 'inboxView'];
+  function show(v) { views.forEach(function (x) { $(x).hidden = x !== v; }); }
+  var state = { table: 'help_requests', rows: [], current: null };
+
+  var LABELS = {
+    help_requests: [['Name', function (r) { return [r.first_name, r.last_name].filter(Boolean).join(' '); }],
+      ['Phone', 'phone'], ['Email', 'email'], ['Who needs help', 'who'],
+      ['Needs', function (r) { return (r.needs || []).join(', '); }], ['Their note', 'message']],
+    involvement_requests: [['Name', function (r) { return [r.first_name, r.last_name].filter(Boolean).join(' '); }],
+      ['Email', 'email'], ['Phone', 'phone'], ['Interested in', 'interest'], ['Group', 'organization'], ['About them', 'message']]
+  };
+  var STATUS_TEXT = { new: 'New', contacted: 'Contacted', closed: 'Closed' };
+
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function when(ts) {
+    var d = new Date(ts);
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ', ' +
+      d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  }
+  function val(r, f) { return typeof f === 'function' ? f(r) : (r[f] || ''); }
+
+  // ---------- auth ----------
+  async function start() {
+    var res = await sb.auth.getSession();
+    if (location.hash.indexOf('type=recovery') >= 0) { show('resetView'); return; }
+    if (res.data.session) await enter(res.data.session); else show('signinView');
+  }
+  sb.auth.onAuthStateChange(function (evt) { if (evt === 'PASSWORD_RECOVERY') show('resetView'); });
+
+  async function enter(session) {
+    $('who').hidden = false; $('whoEmail').textContent = session.user.email;
+    var s = await sb.from('staff').select('user_id').eq('user_id', session.user.id).maybeSingle();
+    if (s.error || !s.data) { show('noAccessView'); return; }
+    show('inboxView'); load();
+  }
+
+  $('signinForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var btn = $('signinBtn'), msg = $('signinMsg');
+    msg.className = 'msg'; msg.textContent = 'Signing in...'; btn.disabled = true;
+    var r = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+    btn.disabled = false;
+    if (r.error) { msg.className = 'msg err'; msg.textContent = 'That email and password didn’t match. Try again, or use “Forgot password?”'; return; }
+    msg.textContent = ''; $('password').value = '';
+    enter(r.data.session);
+  });
+
+  $('forgotBtn').addEventListener('click', async function () {
+    var msg = $('signinMsg'), email = $('email').value.trim();
+    if (!email) { msg.className = 'msg err'; msg.textContent = 'Type your email above first, then click “Forgot password?” again.'; return; }
+    var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    msg.className = r.error ? 'msg err' : 'msg';
+    msg.textContent = r.error ? 'We couldn’t send the reset email. Ask Nigeria to reset your password.' : 'If that email is on the staff list, a reset link is on its way.';
+  });
+
+  $('resetForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var p = $('newPassword').value, msg = $('resetMsg');
+    if (p.length < 10) { msg.className = 'msg err'; msg.textContent = 'Use at least 10 characters.'; return; }
+    var r = await sb.auth.updateUser({ password: p });
+    if (r.error) { msg.className = 'msg err'; msg.textContent = 'That didn’t work. Open the reset link from your email again.'; return; }
+    history.replaceState(null, '', location.pathname);
+    var s = await sb.auth.getSession(); enter(s.data.session);
+  });
+
+  $('signOut').addEventListener('click', async function () {
+    await sb.auth.signOut(); $('who').hidden = true; state.current = null; show('signinView');
+  });
+
+  // ---------- inbox ----------
+  async function load() {
+    var list = $('list');
+    list.innerHTML = ''; list.appendChild(el('div', { class: 'empty' }, 'Loading...'));
+    var r = await sb.from(state.table).select('*').order('created_at', { ascending: false }).limit(500);
+    if (r.error) { list.innerHTML = ''; list.appendChild(el('div', { class: 'empty' }, 'Couldn’t load entries. Check your connection and click Refresh.')); return; }
+    state.rows = r.data || [];
+    counts();
+    renderList();
+  }
+  async function counts() {
+    var pairs = [['help_requests', 'count-help'], ['involvement_requests', 'count-involved']];
+    for (var i = 0; i < pairs.length; i++) {
+      var c = await sb.from(pairs[i][0]).select('id', { count: 'exact', head: true }).eq('status', 'new');
+      var b = $(pairs[i][1]);
+      if (!c.error && c.count) { b.textContent = c.count; b.hidden = false; } else { b.hidden = true; }
+    }
+  }
+  function visible() {
+    var f = $('filter').value;
+    return state.rows.filter(function (r) {
+      if (f === 'all') return true;
+      if (f === 'open') return r.status !== 'closed';
+      return r.status === f;
+    });
+  }
+  function renderList() {
+    var list = $('list'); list.innerHTML = '';
+    var rows = visible();
+    if (!rows.length) {
+      list.appendChild(el('div', { class: 'empty' }, state.rows.length ? 'Nothing here with this filter. Try “All”.' :
+        (state.table === 'help_requests' ? 'No help requests yet. When someone fills out the Get Help form, it shows up here.' :
+          'No sign-ups yet. Volunteer and partner forms from Get Involved show up here.')));
+      return;
+    }
+    rows.forEach(function (r) {
+      var b = el('button', { class: 'item', type: 'button', 'aria-current': String(state.current && state.current.id === r.id) });
+      var top = el('div', { class: 'item-top' });
+      top.appendChild(el('span', { class: 'item-name' }, [r.first_name, r.last_name].filter(Boolean).join(' ')));
+      top.appendChild(el('span', { class: 'pill ' + r.status }, STATUS_TEXT[r.status] || r.status));
+      b.appendChild(top);
+      var sub = state.table === 'help_requests' ? (r.needs || []).join(', ') || 'No needs selected' : (r.interest || '');
+      b.appendChild(el('span', { class: 'item-sub' }, sub));
+      b.appendChild(el('span', { class: 'item-sub' }, when(r.created_at)));
+      b.addEventListener('click', function () { open(r); });
+      list.appendChild(b);
+    });
+  }
+  function open(r) {
+    state.current = r;
+    renderList();
+    $('grid').classList.add('show-detail');
+    var d = $('detail'); d.innerHTML = '';
+    var back = el('button', { class: 'btn ghost back', type: 'button' }, '← Back to list');
+    back.addEventListener('click', function () { $('grid').classList.remove('show-detail'); });
+    d.appendChild(back);
+    d.appendChild(el('h2', null, [r.first_name, r.last_name].filter(Boolean).join(' ')));
+    d.appendChild(el('p', { class: 'small' }, 'Received ' + when(r.created_at)));
+    var dl = el('dl');
+    LABELS[state.table].forEach(function (pair) {
+      var v = val(r, pair[1]); if (!v) return;
+      dl.appendChild(el('dt', null, pair[0]));
+      var dd = el('dd');
+      if (pair[0] === 'Phone') { var a = el('a', { href: 'tel:' + v.replace(/[^0-9+]/g, '') }, v); dd.appendChild(a); }
+      else if (pair[0] === 'Email') { var m = el('a', { href: 'mailto:' + v }, v); dd.appendChild(m); }
+      else dd.textContent = v;
+      dl.appendChild(dd);
+    });
+    d.appendChild(dl);
+
+    var st = r.status;
+    var lab = el('div', { class: 'small', style: 'font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#154360' }, 'Status');
+    d.appendChild(lab);
+    var row = el('div', { class: 'status-row', role: 'group', 'aria-label': 'Status' });
+    ['new', 'contacted', 'closed'].forEach(function (s) {
+      var sbtn = el('button', { type: 'button', 'aria-pressed': String(s === st) }, STATUS_TEXT[s]);
+      sbtn.addEventListener('click', function () { st = s; row.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === sbtn)); }); });
+      row.appendChild(sbtn);
+    });
+    d.appendChild(row);
+    var noteL = el('label', null, 'Private note (only staff can see this)');
+    var note = el('textarea', { rows: '4', maxlength: '2000' }); note.value = r.staff_note || '';
+    noteL.appendChild(note); d.appendChild(noteL);
+    var save = el('button', { class: 'btn navy', type: 'button' }, 'Save');
+    var msg = el('p', { class: 'msg', role: 'status', 'aria-live': 'polite' });
+    save.addEventListener('click', async function () {
+      save.disabled = true; msg.className = 'msg'; msg.textContent = 'Saving...';
+      var u = await sb.from(state.table).update({ status: st, staff_note: note.value.trim() || null }).eq('id', r.id).select().single();
+      save.disabled = false;
+      if (u.error) { msg.className = 'msg err'; msg.textContent = 'Didn’t save. Try again.'; return; }
+      Object.assign(r, u.data); msg.textContent = 'Saved.';
+      renderList(); counts();
+    });
+    d.appendChild(save); d.appendChild(msg);
+    if (r.updated_at && r.updated_at !== r.created_at) d.appendChild(el('p', { class: 'small' }, 'Last updated ' + when(r.updated_at)));
+  }
+
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      document.querySelectorAll('.tab').forEach(function (x) { x.setAttribute('aria-selected', String(x === t)); });
+      state.table = t.dataset.table; state.current = null;
+      $('grid').classList.remove('show-detail');
+      $('detail').innerHTML = '<p class="muted">Pick an entry on the left to see the details.</p>';
+      load();
+    });
+  });
+  $('filter').addEventListener('change', renderList);
+  $('refresh').addEventListener('click', load);
+
+  start();
+})();
+</script>
+</body>
+</html>

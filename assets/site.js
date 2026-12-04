@@ -51,6 +51,32 @@
         say('Your email app should open with your request ready to send. If it does not, email us at ' + CFG.FORM_EMAIL + '.');
         btn.disabled = false;
       }
+      if (CFG.SUPABASE_URL && CFG.SUPABASE_KEY) {
+        var v = function (k) { var x = (data.get(k) || '').toString().trim(); return x || null; };
+        var table, row;
+        if (form.dataset.form === 'help') {
+          table = 'help_requests';
+          row = { first_name: v('first_name'), last_name: v('last_name'), phone: v('phone'), email: v('email'),
+                  who: v('who'), needs: data.getAll('needs'), message: v('message'), consent: data.get('consent') === 'yes' };
+        } else {
+          table = 'involvement_requests';
+          row = { first_name: v('first_name'), last_name: v('last_name'), email: v('email'), phone: v('phone'),
+                  interest: v('interest'), organization: v('organization'), message: v('message'), consent: data.get('consent') === 'yes' };
+        }
+        btn.disabled = true; say('Sending...');
+        fetch(CFG.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/' + table, {
+          method: 'POST',
+          headers: { apikey: CFG.SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify(row)
+        }).then(function (r) {
+          if (!r.ok) throw new Error('bad');
+          form.reset(); btn.disabled = false;
+          say(form.dataset.form === 'help'
+            ? 'Thank you. We received your request and will reach out within two business days.'
+            : 'Thank you. We received your note and will be in touch soon.');
+        }).catch(function () { btn.disabled = false; say('Something went wrong. Please email us at ' + CFG.FORM_EMAIL + '.'); });
+        return;
+      }
       if (!CFG.FORM_ENDPOINT) { fallback(); return; }
       btn.disabled = true; say('Sending...');
       fetch(CFG.FORM_ENDPOINT, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
