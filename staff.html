@@ -82,7 +82,7 @@ dd{margin:0;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
 <header class="bar"><div class="bar-in">
   <a href="index.html" aria-label="The Vine Cares home"><img src="assets/logo-dark.png" alt="The Vine Cares"></a>
   <span class="tag">Staff</span>
-  <div class="who" id="who" hidden><span id="whoEmail"></span><button class="btn ghost" id="signOut" type="button">Sign out</button></div>
+  <div class="who" id="who" hidden><span id="whoEmail"></span><button class="linkbtn" id="changePw" type="button">Change password</button><button class="btn ghost" id="signOut" type="button">Sign out</button></div>
 </div></header>
 
 <main class="wrap">
@@ -101,7 +101,8 @@ dd{margin:0;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
 
   <!-- Set new password (from reset link) -->
   <section id="resetView" class="card signin" hidden>
-    <h1>New password</h1>
+    <h1>Set your password</h1>
+    <p class="muted">Choose a password only you know. You’ll use it to sign in to the staff inbox.</p>
     <form id="resetForm" novalidate style="display:flex;flex-direction:column;gap:14px">
       <label>New password (at least 10 characters)<input id="newPassword" type="password" autocomplete="new-password" minlength="10" required></label>
       <button class="btn" type="submit">Save password</button>
@@ -172,15 +173,21 @@ dd{margin:0;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
   // ---------- auth ----------
   async function start() {
     var res = await sb.auth.getSession();
-    if (location.hash.indexOf('type=recovery') >= 0) { show('resetView'); return; }
+    if (/type=(recovery|invite)/.test(location.hash)) { show('resetView'); return; }
     if (res.data.session) await enter(res.data.session); else show('signinView');
   }
   sb.auth.onAuthStateChange(function (evt) { if (evt === 'PASSWORD_RECOVERY') show('resetView'); });
 
+  var passwordJustSet = false;
   async function enter(session) {
     $('who').hidden = false; $('whoEmail').textContent = session.user.email;
     var s = await sb.from('staff').select('user_id').eq('user_id', session.user.id).maybeSingle();
     if (s.error || !s.data) { show('noAccessView'); return; }
+    var meta = session.user.user_metadata || {};
+    if (!meta.password_set && !passwordJustSet) {
+      $('resetMsg').className = 'msg'; $('resetMsg').textContent = 'Welcome! Before you start, replace the temporary password with one only you know.';
+      $('newPassword').value = ''; show('resetView'); return;
+    }
     show('inboxView'); load();
   }
 
@@ -207,12 +214,14 @@ dd{margin:0;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
     e.preventDefault();
     var p = $('newPassword').value, msg = $('resetMsg');
     if (p.length < 10) { msg.className = 'msg err'; msg.textContent = 'Use at least 10 characters.'; return; }
-    var r = await sb.auth.updateUser({ password: p });
+    var r = await sb.auth.updateUser({ password: p, data: { password_set: true } });
     if (r.error) { msg.className = 'msg err'; msg.textContent = 'That didn’t work. Open the reset link from your email again.'; return; }
+    passwordJustSet = true;
     history.replaceState(null, '', location.pathname);
     var s = await sb.auth.getSession(); enter(s.data.session);
   });
 
+  $('changePw').addEventListener('click', function () { $('resetMsg').textContent = ''; $('newPassword').value = ''; show('resetView'); });
   $('signOut').addEventListener('click', async function () {
     await sb.auth.signOut(); $('who').hidden = true; state.current = null; show('signinView');
   });
